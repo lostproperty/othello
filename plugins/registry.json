@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "repository": "https://github.com/lostproperty/othello",
+  "plugins": {
+    "s3": {
+      "name": "s3",
+      "description": "Write Hive-partitioned gzipped AIEvent JSONL batches directly to Amazon S3, Cloudflare R2, or MinIO",
+      "official": true,
+      "repo": "github.com/lostproperty/othello",
+      "latest": "v0.1.0",
+      "versions": {
+        "v0.1.0": {
+          "darwin/arm64": { "url": "https://github.com/lostproperty/othello/releases/download/v0.1.0/othello-sink-s3_0.1.0_darwin_arm64.tar.gz" },
+          "darwin/amd64": { "url": "https://github.com/lostproperty/othello/releases/download/v0.1.0/othello-sink-s3_0.1.0_darwin_amd64.tar.gz" },
+          "linux/amd64":  { "url": "https://github.com/lostproperty/othello/releases/download/v0.1.0/othello-sink-s3_0.1.0_linux_amd64.tar.gz" },
+          "linux/arm64":  { "url": "https://github.com/lostproperty/othello/releases/download/v0.1.0/othello-sink-s3_0.1.0_linux_arm64.tar.gz" }
+        }
+      }
+    },
+    "sns": {
+      "name": "sns",
+      "description": "Publish filtered & PII-cleaned AIEvents to AWS SNS topics with ai.* MessageAttributes and FIFO support",
+      "official": true,
+      "repo": "github.com/lostproperty/othello",
+      "latest": "v0.1.0",
+      "versions": {
+        "v0.1.0": {
+          "darwin/arm64": { "url": "https://github.com/lostproperty/othello/releases/download/v0.1.0/othello-sink-sns_0.1.0_darwin_arm64.tar.gz" },
+          "darwin/amd64": { "url": "https://github.com/lostproperty/othello/releases/download/v0.1.0/othello-sink-sns_0.1.0_darwin_amd64.tar.gz" },
+          "linux/amd64":  { "url": "https://github.com/lostproperty/othello/releases/download/v0.1.0/othello-sink-sns_0.1.0_linux_amd64.tar.gz" },
+          "linux/arm64":  { "url": "https://github.com/lostproperty/othello/releases/download/v0.1.0/othello-sink-sns_0.1.0_linux_arm64.tar.gz" }
+        }
+      }
+    },
+    "kafka": {
+      "name": "kafka",
+      "description": "Produce normalized AIEvents to Apache Kafka / Redpanda topics keyed by session_id (pure Go)",
+      "official": true,
+      "repo": "github.com/lostproperty/othello",
+      "latest": "v0.1.0",
+      "versions": {
+        "v0.1.0": {
+          "darwin/arm64": { "url": "https://github.com/lostproperty/othello/releases/download/v0.1.0/othello-sink-kafka_0.1.0_darwin_arm64.tar.gz" },
+          "darwin/amd64": { "url": "https://github.com/lostproperty/othello/releases/download/v0.1.0/othello-sink-kafka_0.1.0_darwin_amd64.tar.gz" },
+          "linux/amd64":  { "url": "https://github.com/lostproperty/othello/releases/download/v0.1.0/othello-sink-kafka_0.1.0_linux_amd64.tar.gz" },
+          "linux/arm64":  { "url": "https://github.com/lostproperty/othello/releases/download/v0.1.0/othello-sink-kafka_0.1.0_linux_arm64.tar.gz" }
+        }
+      }
+    },
+    "snowflake": {
+      "name": "snowflake",
+      "description": "Batch-insert normalized AIEvents into Snowflake via SQL REST API v2 (Key-Pair JWT RS256 or PAT/OAuth, zero CGO)",
+      "official": true,
+      "repo": "github.com/lostproperty/othello",
+      "latest": "v0.1.0",
+      "versions": {
+        "v0.1.0": {
+          "darwin/arm64": { "url": "https://github.com/lostproperty/othello/releases/download/v0.1.0/othello-sink-snowflake_0.1.0_darwin_arm64.tar.gz" },
+          "darwin/amd64": { "url": "https://github.com/lostproperty/othello/releases/download/v0.1.0/othello-sink-snowflake_0.1.0_darwin_amd64.tar.gz" },
+          "linux/amd64":  { "url": "https://github.com/lostproperty/othello/releases/download/v0.1.0/othello-sink-snowflake_0.1.0_linux_amd64.tar.gz" },
+          "linux/arm64":  { "url": "https://github.com/lostproperty/othello/releases/download/v0.1.0/othello-sink-snowflake_0.1.0_linux_arm64.tar.gz" }
+        }
+      }
+    }
+  }
+}

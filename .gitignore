@@ -1,0 +1,24 @@
+# Binaries
+/bin/
+/othello
+/plugins/othello-sink-*
+*.exe
+*.out
+*.test
+
+# Local data / telemetry dumps
+/data/
+*.jsonl
+*.jsonl.gz
+
+# Env / local config overrides
+.env
+.env.local
+othello.local.yaml
+
+# Editor / OS
+.DS_Store
+.idea/
+.vscode/
+*.swp
+coverage.out

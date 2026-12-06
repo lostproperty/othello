@@ -1,0 +1,24 @@
+services:
+  - type: web
+    name: othello
+    runtime: docker
+    plan: starter
+    healthCheckPath: /healthz
+    envVars:
+      - key: OTHELLO_INGEST_TOKEN
+        generateValue: true
+      - key: OTHELLO_CONTROL_TOKEN
+        generateValue: true
+      - key: OTHELLO_CONFIG_YAML
+        value: |
+          version: 1
+          server:
+            drop_non_ai: true
+          subscribers:
+            - name: "stdout"
+              type: "stdout"
+              signals: ["logs", "traces", "metrics"]
+              redact:
+                strip_prompts: true
+                strip_tool_content: true
+                mask_patterns: ["api_key", "aws_key", "private_key", "bearer_token"]

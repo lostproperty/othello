@@ -1,0 +1,103 @@
+version: 2
+
+project_name: othello
+
+before:
+  hooks:
+    - go mod tidy
+
+builds:
+  - id: othello
+    main: ./cmd/othello
+    binary: othello
+    env:
+      - CGO_ENABLED=0
+    ldflags:
+      - -s -w -X main.version={{.Version}}
+    goos: [darwin, linux, windows]
+    goarch: [amd64, arm64]
+    ignore:
+      - goos: windows
+        goarch: arm64
+
+  - id: othello-sink-s3
+    dir: ./plugins/s3
+    main: .
+    binary: othello-sink-s3
+    env:
+      - CGO_ENABLED=0
+    ldflags:
+      - -s -w
+    goos: [darwin, linux]
+    goarch: [amd64, arm64]
+
+  - id: othello-sink-sns
+    dir: ./plugins/sns
+    main: .
+    binary: othello-sink-sns
+    env:
+      - CGO_ENABLED=0
+    ldflags:
+      - -s -w
+    goos: [darwin, linux]
+    goarch: [amd64, arm64]
+
+  - id: othello-sink-kafka
+    dir: ./plugins/kafka
+    main: .
+    binary: othello-sink-kafka
+    env:
+      - CGO_ENABLED=0
+    ldflags:
+      - -s -w
+    goos: [darwin, linux]
+    goarch: [amd64, arm64]
+
+  - id: othello-sink-snowflake
+    dir: ./plugins/snowflake
+    main: .
+    binary: othello-sink-snowflake
+    env:
+      - CGO_ENABLED=0
+    ldflags:
+      - -s -w
+    goos: [darwin, linux]
+    goarch: [amd64, arm64]
+
+archives:
+  - id: othello
+    ids: [othello]
+    formats: [tar.gz]
+    format_overrides:
+      - goos: windows
+        formats: [zip]
+    name_template: "{{ .ProjectName }}_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
+    files:
+      - LICENSE
+      - README.md
+      - othello.example.yaml
+
+  - id: plugins
+    ids:
+      - othello-sink-s3
+      - othello-sink-sns
+      - othello-sink-kafka
+      - othello-sink-snowflake
+    formats: [tar.gz]
+    name_template: "{{ .Binary }}_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
+
+checksum:
+  name_template: "checksums.txt"
+
+changelog:
+  sort: asc
+  filters:
+    exclude:
+      - "^docs:"
+      - "^test:"
+      - "^chore:"
+
+release:
+  github:
+    owner: lostproperty
+    name: othello

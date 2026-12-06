@@ -1,0 +1,82 @@
+version: 1
+
+server:
+  otlp_grpc_addr: ":4317"
+  otlp_http_addr: ":4318"
+  control_addr: "127.0.0.1:4319"
+  drop_non_ai: true # Ignore non-AI telemetry (set false for raw passthrough of all OTLP)
+  # plugin_dirs: ["./plugins", "~/.othello/plugins"]
+
+# Optional outbound connection for a private ControlPlane plugin (e.g. othello-cloud):
+# control_plane:
+#   provider: "cloud"
+#   url: "wss://control.othello.dev/v1/agent"
+#   api_key: "${OTHELLO_API_KEY}"
+
+subscribers:
+  # 1. Data Lake / Bucket / Warehouse Sink —
+  #    Writes normalized AIEvent records into Hive-partitioned gzipped JSONL files
+  #    ready for S3/GCS sync, DuckDB queries, or Snowflake COPY INTO / Snowpipe.
+  - name: "warehouse-bucket"
+    type: "jsonl_batch"
+    signals: ["logs", "traces", "metrics"]
+    batch_sink:
+      dir: "./data/ai-telemetry"
+      partition_by: "source_and_hour" # source=claude_code/dt=YYYY-MM-DD/hr=HH/...jsonl.gz
+      compress: true
+      max_events: 500
+      flush_interval: "10s"
+    transform:
+      estimate_cost: true # Compute ai.cost_usd from tokens+model for Codex / GenAI SDKs
+      set:
+        environment: "local"
+    redact:
+      strip_prompts: false
+      anonymize_user: false
+      mask_patterns: ["api_key", "aws_key", "private_key", "bearer_token"]
+
+  # 2. Local terminal debug stream — shows normalized AI events in stdout
+  - name: "local-debug"
+    type: "stdout"
+    signals: ["logs", "traces", "metrics"]
+    redact:
+      strip_prompts: true
+      strip_tool_content: true
+      mask_patterns: ["api_key", "email", "bearer_token"]
+
+  # 3. Example: Subscribe to specific MCP tools and post directly to Slack via body_template
+  # - name: "github-mcp-slack-alerts"
+  #   type: "webhook"
+  #   signals: ["logs", "traces"]
+  #   endpoint: "${SLACK_WEBHOOK_URL}"
+  #   webhook:
+  #     body_template: '{"text": {{printf "[%s] %s ran mcp:%s/%s" .Source .User .MCPServer .ToolName | json}}}'
+  #   filter:
+  #     all:
+  #       - field: "ai.mcp.server"
+  #         op: "eq"
+  #         value: "github"
+  #       - field: "ai.tool.name"
+  #         op: "in"
+  #         value: ["create_pull_request", "merge_pull_request"]
+  #   redact:
+  #     anonymize_user: true
+  #     anonymize_salt: "${USER_HASH_SALT}"
+
+  # 4. Example: Official external plugin (`othello init -c othello.yaml` installs `othello-sink-sns`)
+  # - name: "team-sns"
+  #   type: "sns"
+  #   signals: ["logs", "traces"]
+  #   options:
+  #     topic_arn: "arn:aws:sns:us-east-1:123456789012:ai-telemetry"
+  #   redact:
+  #     strip_prompts: true
+  #     strip_tool_content: true
+
+  # 5. Example: Zero-dependency subprocess bridge (`type: exec`)
+  # - name: "custom-script"
+  #   type: "exec"
+  #   signals: ["logs"]
+  #   exec:
+  #     command: "python3"
+  #     args: ["./scripts/ingest_ai_events.py"]
